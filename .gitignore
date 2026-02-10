@@ -1,0 +1,20 @@
+# SSL certificates and private keys
+nginx-proxy/ssl/*.key
+nginx-proxy/ssl/*.pem
+nginx-proxy/ssl/*.crt
+
+# Logs
+nginx-proxy/logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+
+# Docker
+.dockerignore
