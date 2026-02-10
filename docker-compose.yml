@@ -1,12 +1,10 @@
 services:
   # Nginx Reverse Proxy
   nginx:
-    # Build context is ./nginx-proxy relative to docker-compose.yml
     build: ./nginx-proxy
     container_name: nginx-proxy
     ports:
       - "8080:80"
-      - "8443:443"
     depends_on:
       - flask-app-1
       - flask-app-2
@@ -18,7 +16,7 @@ services:
       - ./static:/usr/share/nginx/html/static
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-check-certificate", "--quiet", "--tries=1", "--spider", "https://localhost/api/health"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
