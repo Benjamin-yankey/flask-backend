@@ -1,0 +1,71 @@
+services:
+  # Nginx Reverse Proxy
+  nginx:
+    # Build context is ./nginx-proxy relative to docker-compose.yml
+    build: ./nginx-proxy
+    container_name: nginx-proxy
+    ports:
+      - "8080:80"
+      - "8443:443"
+    depends_on:
+      - flask-app-1
+      - flask-app-2
+      - flask-app-3
+    networks:
+      - app-network
+    volumes:
+      - ./nginx-proxy/logs:/var/log/nginx
+      - ./static:/usr/share/nginx/html/static
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-check-certificate", "--quiet", "--tries=1", "--spider", "https://localhost/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Flask Backend Instance 1
+  flask-app-1:
+    # Build context is . (current directory) because app.py is here
+    build: .
+    container_name: flask-app-1
+    hostname: flask-app-1
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Flask Backend Instance 2
+  flask-app-2:
+    build: .
+    container_name: flask-app-2
+    hostname: flask-app-2
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Flask Backend Instance 3
+  flask-app-3:
+    build: .
+    container_name: flask-app-3
+    hostname: flask-app-3
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  app-network:
+    driver: bridge
